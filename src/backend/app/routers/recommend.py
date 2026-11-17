@@ -266,8 +266,15 @@ def _load(path: Path, name: str) -> pd.DataFrame:
 
 
 _ensure_datasets()
-_movies = _load(_BASE / "movies_labelled.csv", "movies_labelled.csv")
-_music  = _load(_BASE / "music_labelled.csv",  "music_labelled.csv")
+# _movies = _load(_BASE / "movies_labelled.csv", "movies_labelled.csv")
+# _music  = _load(_BASE / "music_labelled.csv",  "music_labelled.csv")
+_movies = pd.read_csv(_BASE / "movies_labelled.csv", usecols=[
+    "title", "genres", "vote_average", "vote_count", "overview", "poster_path", "mood"
+])
+
+_music = pd.read_csv(_BASE / "music_labelled.csv", usecols=[
+    "track_name", "artist", "mood", "spotify_url", "album_art"
+])
 
 # ── Russell's Valence-Arousal centroids per mood quadrant ─────────────────
 # Valence: 0 (negative) → 1 (positive)
