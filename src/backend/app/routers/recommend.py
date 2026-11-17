@@ -244,7 +244,7 @@ def _ensure_datasets() -> None:
         _BASE.mkdir(parents=True, exist_ok=True)
         hf_hub_download(
             repo_id=hf_repo, repo_type="model",
-            filename="datasets/movies_labelled.csv",
+            filename="datasets/movies_labelled_slim.csv",
             local_dir=str(_BASE.parent),
         )
         hf_hub_download(
@@ -268,7 +268,11 @@ def _load(path: Path, name: str) -> pd.DataFrame:
 _ensure_datasets()
 # _movies = _load(_BASE / "movies_labelled.csv", "movies_labelled.csv")
 # _music  = _load(_BASE / "music_labelled.csv",  "music_labelled.csv")
-_movies = pd.read_csv(_BASE / "movies_labelled.csv", usecols=[
+# _movies = pd.read_csv(_BASE / "movies_labelled.csv", usecols=[
+#     "title", "genres", "vote_average", "vote_count", "overview", "poster_path", "mood"
+# ])
+# _movies = pd.read_csv(_BASE / "movies_labelled_slim.csv", ...)
+_movies = pd.read_csv(_BASE / "movies_labelled_slim.csv", usecols=[
     "title", "genres", "vote_average", "vote_count", "overview", "poster_path", "mood"
 ])
 
