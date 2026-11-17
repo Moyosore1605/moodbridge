@@ -1,0 +1,17 @@
+# MoodBridge backend dependencies
+# Original requirements.txt + huggingface_hub for model download on Render
+
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+scikit-learn
+xgboost
+joblib
+numpy
+pandas
+scipy
+spotipy
+httpx
+huggingface_hub

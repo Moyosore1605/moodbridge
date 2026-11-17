@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: moodbridge-backend
+    runtime: python
+    rootDir: src/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SPOTIFY_CLIENT_ID
+        sync: false          # set manually in Render dashboard
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false          # set manually in Render dashboard
+      - key: HF_REPO
+        sync: false          # set to "yourname/moodbridge-models"
+      - key: MODELS_DIR
+        value: models
+      - key: DEBUG
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        value: '["*"]'
+    disk:
+      name: models-cache
+      mountPath: /opt/render/project/src/models
+      sizeGB: 2
