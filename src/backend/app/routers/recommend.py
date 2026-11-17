@@ -204,8 +204,58 @@ from pydantic import BaseModel
 
 router = APIRouter(prefix="/recommend", tags=["Recommend"])
 
-# ── Load datasets once at import time ─────────────────────────────────────
+# # ── Load datasets once at import time ─────────────────────────────────────
+# _BASE = Path(__file__).resolve().parents[4] / "datasets"
+
+# def _load(path: Path, name: str) -> pd.DataFrame:
+#     if not path.exists():
+#         raise RuntimeError(f"Dataset not found: {path}. Run the labelling script first.")
+#     df = pd.read_csv(path)
+#     print(f"[recommend] Loaded {len(df)} rows from {name}")
+#     return df
+
+# _movies = _load(_BASE / "movies_labelled.csv", "movies_labelled.csv")
+# _music  = _load(_BASE / "music_labelled.csv",  "music_labelled.csv")
+
+#── Load datasets once at import time ─────────────────────────────────────
+import os
+from pathlib import Path
+
 _BASE = Path(__file__).resolve().parents[4] / "datasets"
+
+def _ensure_datasets() -> None:
+    """Download datasets from Hugging Face Hub if not present locally."""
+    movies_path = _BASE / "movies_labelled.csv"
+    music_path  = _BASE / "music_labelled.csv"
+
+    if movies_path.exists() and music_path.exists():
+        return  # already present (local dev or already downloaded)
+
+    hf_repo = os.environ.get("HF_REPO", "")
+    if not hf_repo:
+        raise RuntimeError(
+            f"Dataset not found at {_BASE} and HF_REPO env var is not set. "
+            "Run the labelling script first, or set HF_REPO."
+        )
+
+    print(f"[recommend] Downloading datasets from {hf_repo} …")
+    try:
+        from huggingface_hub import hf_hub_download
+        _BASE.mkdir(parents=True, exist_ok=True)
+        hf_hub_download(
+            repo_id=hf_repo, repo_type="model",
+            filename="datasets/movies_labelled.csv",
+            local_dir=str(_BASE.parent),
+        )
+        hf_hub_download(
+            repo_id=hf_repo, repo_type="model",
+            filename="datasets/music_labelled.csv",
+            local_dir=str(_BASE.parent),
+        )
+        print("[recommend] Dataset download complete.")
+    except Exception as exc:
+        raise RuntimeError(f"Could not download datasets from {hf_repo}: {exc}") from exc
+
 
 def _load(path: Path, name: str) -> pd.DataFrame:
     if not path.exists():
@@ -214,6 +264,8 @@ def _load(path: Path, name: str) -> pd.DataFrame:
     print(f"[recommend] Loaded {len(df)} rows from {name}")
     return df
 
+
+_ensure_datasets()
 _movies = _load(_BASE / "movies_labelled.csv", "movies_labelled.csv")
 _music  = _load(_BASE / "music_labelled.csv",  "music_labelled.csv")
 
