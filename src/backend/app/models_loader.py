@@ -43,7 +43,16 @@ def _ensure_models_downloaded() -> None:
             repo_id=hf_repo,
             repo_type="model",
             local_dir=str(models_dir),
-            ignore_patterns=["*.md", ".gitattributes"],
+            ignore_patterns=[
+                "*.md", ".gitattributes",
+                "music_rf.joblib", "movie_rf.joblib",
+                "movie_ens_svm.joblib", "movie_ens_lr.joblib",
+                "movie_lr.joblib", "movie_svm.joblib",
+                "music_svm.joblib", "movie_xgb.joblib",
+                "music_xgb.joblib", "movie_ens_xgb.joblib",
+                "scaler.joblib",
+                "datasets/*",
+            ],
         )
         logger.info("Model download complete.")
     except Exception as exc:
